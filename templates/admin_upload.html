@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dataset Ingestion | PhishShield AI</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/style.css?v=2.3">
+  <style>
+    .code-tag {
+      font-family: 'Courier New', Courier, monospace;
+      color: var(--accent-cyan);
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 1px;
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+    .admin-badge {
+      background: linear-gradient(135deg, #ff4757, #ff6b81);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-left: 0.5rem;
+    }
+    .upload-box {
+      border: 2px dashed var(--border-color);
+      border-radius: 16px;
+      background: rgba(10, 14, 23, 0.6);
+      padding: 3.5rem 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .upload-box:hover, .upload-box.dragover {
+      border-color: var(--accent-cyan);
+      background: rgba(0, 242, 254, 0.05);
+      box-shadow: 0 0 25px rgba(0, 242, 254, 0.15);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Admin Navigation Bar -->
+  <nav class="navbar">
+    <a href="/" class="nav-brand">
+      <i class="fa-solid fa-shield-virus brand-icon"></i>
+      <span>PhishShield <span style="color: var(--accent-cyan);">AI</span> <span class="admin-badge">ADMIN</span></span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/admin/upload-dataset" class="nav-link active"><i class="fa-solid fa-cloud-arrow-up"></i> Upload Dataset</a></li>
+      <li><a href="/admin/preview-dataset" class="nav-link"><i class="fa-solid fa-table-columns"></i> Preview Dataset</a></li>
+      <li><a href="/admin/performance" class="nav-link"><i class="fa-solid fa-chart-line"></i> Performance Analysis</a></li>
+      <li><a href="/admin/charts" class="nav-link"><i class="fa-solid fa-chart-pie"></i> Dataset Charts</a></li>
+      {% if user %}
+        <li style="margin-left: 0.5rem; display: flex; align-items: center; gap: 0.75rem;">
+          <span class="user-badge" style="border-color: var(--danger-red);"><i class="fa-solid fa-user-gear" style="color: var(--danger-red);"></i> {{ user.username }}</span>
+          <a href="/logout" class="btn-logout"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
+        </li>
+      {% endif %}
+    </ul>
+  </nav>
+
+  <div class="container" style="max-width: 900px;">
+    
+    <header class="hero-header" style="text-align: center; margin-bottom: 2rem;">
+      <span class="code-tag">// admin data pipeline</span>
+      <h1 class="hero-title">Upload Phishing Dataset</h1>
+      <p class="hero-subtitle">Ingest fresh training datasets, threat feeds, or benchmark testcases into the PhishShield machine learning pipeline.</p>
+    </header>
+
+    {% if message %}
+      <div class="card" style="border-color: var(--success-green); background: rgba(46, 213, 115, 0.08); margin-bottom: 1.5rem; text-align: center;">
+        <i class="fa-solid fa-circle-check" style="color: var(--success-green); font-size: 1.5rem; margin-bottom: 0.5rem;"></i>
+        <div style="font-weight: 700; color: #fff;">{{ message }}</div>
+        <div style="margin-top: 1rem;">
+          <a href="/admin/preview-dataset" class="btn btn-primary" style="font-size: 0.95rem;">
+            <i class="fa-solid fa-arrow-right"></i> Proceed to Preview & Train Models
+          </a>
+        </div>
+      </div>
+    {% endif %}
+
+    {% if error %}
+      <div class="card" style="border-color: var(--danger-red); background: rgba(255, 71, 87, 0.08); margin-bottom: 1.5rem; text-align: center; color: #ff6b81;">
+        <i class="fa-solid fa-triangle-exclamation" style="font-size: 1.5rem; margin-bottom: 0.5rem;"></i>
+        <div style="font-weight: 700;">{{ error }}</div>
+      </div>
+    {% endif %}
+
+    <section class="card">
+      <form id="uploadForm" action="/admin/upload-dataset" method="POST" enctype="multipart/form-data">
+        
+        <div id="dropZone" class="upload-box">
+          <i class="fa-solid fa-file-csv" style="font-size: 3.5rem; color: var(--accent-cyan); margin-bottom: 1rem;"></i>
+          <h3 id="dropText" style="font-size: 1.2rem; font-weight: 700; color: #fff; margin-bottom: 0.4rem;">
+            Click to Browse or Drag & Drop CSV Dataset Here
+          </h3>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+            Accepts CSV format with columns: <code>url</code> and optional <code>label</code> / <code>category</code>
+          </p>
+          <input type="file" id="fileInput" name="dataset_file" accept=".csv" style="display: none;" required>
+          <button type="button" class="btn btn-secondary" onclick="document.getElementById('fileInput').click()">
+            <i class="fa-solid fa-folder-open"></i> Select CSV File
+          </button>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+          <div>
+            <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">Quick Load Pre-built Dataset:</span>
+            <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem; flex-wrap: wrap;">
+              <a href="/admin/load-default-dataset?type=benchmark" class="pill">
+                <i class="fa-solid fa-vial"></i> 40-Testcase Benchmark (20 Legit / 20 PhishTank)
+              </a>
+              <a href="/admin/load-default-dataset?type=master" class="pill">
+                <i class="fa-solid fa-database"></i> 25K Live Master Dataset
+              </a>
+            </div>
+          </div>
+
+          <button type="submit" id="submitBtn" class="btn btn-primary" style="display: none;">
+            <i class="fa-solid fa-arrow-right"></i> Submit Dataset & Preview
+          </button>
+        </div>
+
+      </form>
+    </section>
+
+  </div>
+
+  <script>
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const dropText = document.getElementById('dropText');
+    const submitBtn = document.getElementById('submitBtn');
+
+    dropZone.addEventListener('click', () => fileInput.click());
+
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('dragover');
+    });
+
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('dragover');
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('dragover');
+      if (e.dataTransfer.files.length) {
+        fileInput.files = e.dataTransfer.files;
+        handleFileSelected(e.dataTransfer.files[0]);
+      }
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files.length) {
+        handleFileSelected(e.target.files[0]);
+      }
+    });
+
+    function handleFileSelected(file) {
+      dropText.innerHTML = `<i class="fa-solid fa-check" style="color: var(--success-green);"></i> Selected: <b>${file.name}</b> (${(file.size / 1024).toFixed(1)} KB)`;
+      submitBtn.style.display = 'inline-flex';
+    }
+  </script>
+</body>
+</html>

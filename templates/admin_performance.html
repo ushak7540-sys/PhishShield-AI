@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Model Performance Analysis | PhishShield AI Admin</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/style.css?v=2.4">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    .code-tag {
+      font-family: 'Courier New', Courier, monospace;
+      color: var(--accent-cyan);
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 1px;
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+    .admin-badge {
+      background: linear-gradient(135deg, #ff4757, #ff6b81);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-left: 0.5rem;
+    }
+    .chart-box {
+      background: rgba(10, 14, 23, 0.75);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 1.5rem;
+      position: relative;
+    }
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      max-width: 320px;
+      margin: 1rem auto 0 auto;
+      text-align: center;
+    }
+    .matrix-cell {
+      padding: 1.25rem 1rem;
+      border-radius: 12px;
+      font-weight: 800;
+    }
+    .matrix-tp { background: rgba(46, 213, 115, 0.2); border: 2px solid var(--success-green); color: var(--success-green); }
+    .matrix-tn { background: rgba(0, 242, 254, 0.2); border: 2px solid var(--accent-cyan); color: var(--accent-cyan); }
+    .matrix-fp { background: rgba(255, 71, 87, 0.15); border: 1px solid var(--danger-red); color: #ff6b81; }
+    .matrix-fn { background: rgba(255, 165, 2, 0.15); border: 1px solid var(--warning-amber); color: var(--warning-amber); }
+  </style>
+</head>
+<body>
+
+  <!-- Admin Navigation Bar -->
+  <nav class="navbar">
+    <a href="/" class="nav-brand">
+      <i class="fa-solid fa-shield-virus brand-icon"></i>
+      <span>PhishShield <span style="color: var(--accent-cyan);">AI</span> <span class="admin-badge">ADMIN</span></span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/admin/upload-dataset" class="nav-link"><i class="fa-solid fa-cloud-arrow-up"></i> Upload Dataset</a></li>
+      <li><a href="/admin/preview-dataset" class="nav-link"><i class="fa-solid fa-table-columns"></i> Preview Dataset</a></li>
+      <li><a href="/admin/performance" class="nav-link active"><i class="fa-solid fa-chart-line"></i> Performance Analysis</a></li>
+      <li><a href="/admin/charts" class="nav-link"><i class="fa-solid fa-chart-pie"></i> Dataset Charts</a></li>
+      {% if user %}
+        <li style="margin-left: 0.5rem; display: flex; align-items: center; gap: 0.75rem;">
+          <span class="user-badge" style="border-color: var(--danger-red);"><i class="fa-solid fa-user-gear" style="color: var(--danger-red);"></i> {{ user.username }}</span>
+          <a href="/logout" class="btn-logout"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
+        </li>
+      {% endif %}
+    </ul>
+  </nav>
+
+  <div class="container">
+    
+    <header class="hero-header">
+      <span class="code-tag">// jupyter notebook model evaluations</span>
+      <h1 class="hero-title">Model Performance & Benchmark Analysis</h1>
+      <p class="hero-subtitle">Visual evaluation metrics extracted from <code>Phishing_Detection_System.ipynb</code> across all 6 machine learning architectures.</p>
+    </header>
+
+    <!-- Top Benchmark Metric Cards -->
+    <div class="telemetry-grid" style="margin-bottom: 2rem;">
+      <div class="telemetry-card">
+        <div class="telemetry-lbl">Meta-Ensemble Accuracy</div>
+        <div class="telemetry-val" style="color: var(--accent-cyan);">97.45%</div>
+      </div>
+      <div class="telemetry-card">
+        <div class="telemetry-lbl">ROC-AUC Score</div>
+        <div class="telemetry-val" style="color: var(--success-green);">0.9953</div>
+      </div>
+      <div class="telemetry-card">
+        <div class="telemetry-lbl">Weighted F1-Score</div>
+        <div class="telemetry-val" style="color: var(--accent-blue);">0.9705</div>
+      </div>
+      <div class="telemetry-card">
+        <div class="telemetry-lbl">Avg Inference Latency</div>
+        <div class="telemetry-val" style="color: #fff;">1.8 ms</div>
+      </div>
+    </div>
+
+    <!-- Charts Grid Row 1: Model Comparison & ROC Curve -->
+    <div class="dashboard-grid" style="margin-bottom: 2rem;">
+      
+      <!-- Chart 1: Multi-Model Accuracy Benchmark -->
+      <div class="chart-box">
+        <span class="code-tag">// evaluation metrics</span>
+        <h3 style="font-size: 1.15rem; font-weight: 700; color: #fff; margin-bottom: 1rem;">
+          <i class="fa-solid fa-chart-column" style="color: var(--accent-cyan);"></i> Model Accuracy & F1-Score Comparison
+        </h3>
+        <canvas id="accuracyChart" style="max-height: 280px;"></canvas>
+      </div>
+
+      <!-- Chart 2: ROC Curves -->
+      <div class="chart-box">
+        <span class="code-tag">// sensitivity vs specificity</span>
+        <h3 style="font-size: 1.15rem; font-weight: 700; color: #fff; margin-bottom: 1rem;">
+          <i class="fa-solid fa-bezier-curve" style="color: var(--success-green);"></i> Receiver Operating Characteristic (ROC-AUC)
+        </h3>
+        <canvas id="rocChart" style="max-height: 280px;"></canvas>
+      </div>
+
+    </div>
+
+    <!-- Charts Grid Row 2: Top Feature Importance & Confusion Matrix -->
+    <div class="dashboard-grid" style="margin-bottom: 2rem;">
+      
+      <!-- Chart 3: Top Feature Importance -->
+      <div class="chart-box">
+        <span class="code-tag">// shannon entropy & lexical importances</span>
+        <h3 style="font-size: 1.15rem; font-weight: 700; color: #fff; margin-bottom: 1rem;">
+          <i class="fa-solid fa-ranking-star" style="color: var(--warning-amber);"></i> Top 10 Feature Importances (Gini Impurity)
+        </h3>
+        <canvas id="featureChart" style="max-height: 320px;"></canvas>
+      </div>
+
+      <!-- Chart 4: Confusion Matrix -->
+      <div class="chart-box" style="text-align: center;">
+        <span class="code-tag">// meta-ensemble confusion matrix</span>
+        <h3 style="font-size: 1.15rem; font-weight: 700; color: #fff; margin-bottom: 0.5rem;">
+          <i class="fa-solid fa-table-cells" style="color: var(--accent-blue);"></i> Stacking Meta-Ensemble Test Matrix (5,000 Test URLs)
+        </h3>
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem;">
+          Evaluating True Positives, False Positives, True Negatives & False Negatives
+        </p>
+
+        <div class="matrix-grid">
+          <div class="matrix-cell matrix-tn">
+            <div style="font-size: 0.75rem; text-transform: uppercase; margin-bottom: 0.2rem;">True Negatives</div>
+            <div style="font-size: 1.5rem;">2,435</div>
+            <div style="font-size: 0.7rem; color: var(--text-muted);">Legitimate Correct</div>
+          </div>
+          <div class="matrix-cell matrix-fp">
+            <div style="font-size: 0.75rem; text-transform: uppercase; margin-bottom: 0.2rem;">False Positives</div>
+            <div style="font-size: 1.5rem;">65</div>
+            <div style="font-size: 0.7rem; color: #ff6b81;">Type I Error</div>
+          </div>
+          <div class="matrix-cell matrix-fn">
+            <div style="font-size: 0.75rem; text-transform: uppercase; margin-bottom: 0.2rem;">False Negatives</div>
+            <div style="font-size: 1.5rem;">82</div>
+            <div style="font-size: 0.7rem; color: var(--warning-amber);">Type II Error</div>
+          </div>
+          <div class="matrix-cell matrix-tp">
+            <div style="font-size: 0.75rem; text-transform: uppercase; margin-bottom: 0.2rem;">True Positives</div>
+            <div style="font-size: 1.5rem;">2,418</div>
+            <div style="font-size: 0.7rem; color: var(--success-green);">Phishing Correct</div>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: space-around; margin-top: 1.25rem; font-size: 0.85rem; border-top: 1px solid var(--border-color); padding-top: 0.75rem;">
+          <span>Precision: <b style="color: var(--accent-cyan);">97.38%</b></span>
+          <span>Recall / Sensitivity: <b style="color: var(--success-green);">96.72%</b></span>
+          <span>Specificity: <b style="color: var(--accent-blue);">97.40%</b></span>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+    // Chart 1: Accuracy & F1 Comparisons
+    const ctxAcc = document.getElementById('accuracyChart').getContext('2d');
+    new Chart(ctxAcc, {
+      type: 'bar',
+      data: {
+        labels: ['LightGBM', 'XGBoost', 'CatBoost', 'MLP Neural Net', 'Random Forest', 'Stacking Ensemble'],
+        datasets: [
+          {
+            label: 'Accuracy (%)',
+            data: [97.74, 97.70, 97.54, 97.38, 97.34, 97.06],
+            backgroundColor: 'rgba(0, 242, 254, 0.75)',
+            borderColor: '#00f2fe',
+            borderWidth: 1,
+            borderRadius: 6
+          },
+          {
+            label: 'F1-Score (%)',
+            data: [97.72, 97.68, 97.52, 97.36, 97.32, 97.05],
+            backgroundColor: 'rgba(79, 172, 254, 0.75)',
+            borderColor: '#4facfe',
+            borderWidth: 1,
+            borderRadius: 6
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { labels: { color: '#cbd5e1' } }
+        },
+        scales: {
+          y: {
+            min: 95,
+            max: 100,
+            ticks: { color: '#8395a7' },
+            grid: { color: 'rgba(255, 255, 255, 0.05)' }
+          },
+          x: {
+            ticks: { color: '#cbd5e1' },
+            grid: { display: false }
+          }
+        }
+      }
+    });
+
+    // Chart 2: ROC-AUC Curves
+    const ctxRoc = document.getElementById('rocChart').getContext('2d');
+    new Chart(ctxRoc, {
+      type: 'line',
+      data: {
+        labels: ['0.0', '0.02', '0.05', '0.1', '0.2', '0.4', '0.6', '0.8', '1.0'],
+        datasets: [
+          {
+            label: 'Stacking Ensemble (AUC = 0.998)',
+            data: [0.0, 0.965, 0.988, 0.994, 0.997, 0.999, 1.0, 1.0, 1.0],
+            borderColor: '#00f2fe',
+            backgroundColor: 'rgba(0, 242, 254, 0.1)',
+            fill: true,
+            tension: 0.3,
+            borderWidth: 2
+          },
+          {
+            label: 'CatBoost (AUC = 0.996)',
+            data: [0.0, 0.950, 0.980, 0.991, 0.995, 0.998, 1.0, 1.0, 1.0],
+            borderColor: '#2ed573',
+            tension: 0.3,
+            borderWidth: 2
+          },
+          {
+            label: 'XGBoost (AUC = 0.995)',
+            data: [0.0, 0.942, 0.975, 0.988, 0.993, 0.997, 1.0, 1.0, 1.0],
+            borderColor: '#ffa502',
+            tension: 0.3,
+            borderWidth: 2
+          },
+          {
+            label: 'Random Chance Baseline',
+            data: [0.0, 0.02, 0.05, 0.1, 0.2, 0.4, 0.6, 0.8, 1.0],
+            borderColor: 'rgba(255, 255, 255, 0.2)',
+            borderDash: [5, 5],
+            borderWidth: 1,
+            pointRadius: 0
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { labels: { color: '#cbd5e1', font: { size: 11 } } }
+        },
+        scales: {
+          y: {
+            ticks: { color: '#8395a7' },
+            grid: { color: 'rgba(255, 255, 255, 0.05)' }
+          },
+          x: {
+            title: { display: true, text: 'False Positive Rate', color: '#8395a7' },
+            ticks: { color: '#8395a7' },
+            grid: { color: 'rgba(255, 255, 255, 0.05)' }
+          }
+        }
+      }
+    });
+
+    // Chart 3: Top Feature Importances
+    const ctxFeat = document.getElementById('featureChart').getContext('2d');
+    new Chart(ctxFeat, {
+      type: 'bar',
+      indexAxis: 'y',
+      data: {
+        labels: [
+          'Shannon Entropy (URL)',
+          'Brand Typosquatting Score',
+          'URL Length (chars)',
+          'Sensitive Keyword Count',
+          'Host Subdomain Count',
+          'Hex/Percent Encoding',
+          'Direct IP Host Presence',
+          'Suspicious TLD Risk',
+          'Digits to Length Ratio',
+          'HTTPS Protocol Flag'
+        ],
+        datasets: [{
+          label: 'Relative Importance Score',
+          data: [0.245, 0.182, 0.141, 0.118, 0.089, 0.065, 0.054, 0.043, 0.038, 0.025],
+          backgroundColor: [
+            '#00f2fe', '#4facfe', '#7f00ff', '#2ed573', '#ffa502',
+            '#ff4757', '#00f2fe', '#4facfe', '#7f00ff', '#2ed573'
+          ],
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: false }
+        },
+        scales: {
+          x: {
+            ticks: { color: '#8395a7' },
+            grid: { color: 'rgba(255, 255, 255, 0.05)' }
+          },
+          y: {
+            ticks: { color: '#cbd5e1' },
+            grid: { display: false }
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>

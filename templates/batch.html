@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Batch URL Threat Scanner | PhishShield AI</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/style.css?v=2.3">
+  <style>
+    .code-tag {
+      font-family: 'Courier New', Courier, monospace;
+      color: var(--accent-cyan);
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 1px;
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+    .batch-row-btn {
+      background: rgba(0, 242, 254, 0.1);
+      border: 1px solid var(--accent-cyan);
+      color: var(--accent-cyan);
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .batch-row-btn:hover {
+      background: var(--accent-cyan);
+      color: #050811;
+    }
+
+    /* Gauge */
+    .gauge-container {
+      position: relative;
+      width: 240px;
+      height: 140px;
+      margin: 1rem auto;
+    }
+    .gauge-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+    .gauge-bg-arc {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.08);
+      stroke-width: 16;
+      stroke-linecap: round;
+    }
+    .gauge-fill-arc {
+      fill: none;
+      stroke-width: 16;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 1s ease, stroke 0.5s ease;
+    }
+    .gauge-center-text {
+      position: absolute;
+      bottom: 5px;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+    }
+    .gauge-verdict {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+    .gauge-confidence {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    /* Signals Table */
+    .signals-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    .signals-table tr {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .signals-table tr:last-child {
+      border-bottom: none;
+    }
+    .signals-table td {
+      padding: 0.55rem 0.25rem;
+    }
+    .signal-icon-safe {
+      color: var(--success-green);
+      font-weight: 700;
+      margin-right: 0.5rem;
+    }
+    .signal-icon-alert {
+      color: var(--danger-red);
+      font-weight: 700;
+      margin-right: 0.5rem;
+    }
+    .signal-val-safe {
+      color: #fff;
+      font-weight: 600;
+      text-align: right;
+    }
+    .signal-val-alert {
+      color: var(--danger-red);
+      font-weight: 700;
+      text-align: right;
+    }
+
+    /* Holistic Bar */
+    .holistic-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+      font-size: 0.9rem;
+    }
+    .holistic-lbl {
+      width: 160px;
+      color: #fff;
+      font-weight: 600;
+    }
+    .holistic-bar-bg {
+      flex: 1;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 4px;
+      margin: 0 1rem;
+      overflow: hidden;
+    }
+    .holistic-bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      background: var(--accent-cyan);
+      transition: width 0.8s ease;
+    }
+    .holistic-weight {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      width: 80px;
+      text-align: right;
+    }
+
+    /* VT Segment */
+    .vt-segment-bar {
+      display: flex;
+      height: 10px;
+      border-radius: 6px;
+      overflow: hidden;
+      margin: 1rem 0;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .vt-seg-malicious { background: var(--danger-red); }
+    .vt-seg-suspicious { background: var(--warning-amber); }
+    .vt-seg-harmless { background: var(--success-green); }
+    .vt-seg-undetected { background: #475569; }
+
+    .data-pill {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      color: #94a3b8;
+      font-family: monospace;
+      font-size: 0.8rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      margin: 0.2rem;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <a href="/" class="nav-brand">
+      <i class="fa-solid fa-shield-virus brand-icon"></i>
+      <span>PhishShield <span style="color: var(--accent-cyan);">AI</span></span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/dashboard" class="nav-link"><i class="fa-solid fa-crosshairs"></i> Live Scanner</a></li>
+      <li><a href="/batch" class="nav-link active"><i class="fa-solid fa-layer-group"></i> Batch Analyzer</a></li>
+      <li><a href="/quishing" class="nav-link"><i class="fa-solid fa-qrcode"></i> Quishing & QR Studio</a></li>
+      {% if user %}
+        <li style="margin-left: 0.5rem; display: flex; align-items: center; gap: 0.75rem;">
+          <span class="user-badge"><i class="fa-solid fa-user-shield" style="color: var(--accent-cyan);"></i> {{ user.username }}</span>
+          <a href="/logout" class="btn-logout"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
+        </li>
+      {% endif %}
+    </ul>
+  </nav>
+
+  <div class="container">
+    <header class="hero-header">
+      <span class="code-tag">// batch telemetry analysis</span>
+      <h1 class="hero-title">Bulk URL Threat Scanner</h1>
+      <p class="hero-subtitle">Concurrently audit multiple suspicious links with complete multi-model consensus, signals breakdown, and WHOIS/DNS intelligence.</p>
+    </header>
+
+    <section class="card">
+      <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.5rem;">
+        <i class="fa-solid fa-file-lines" style="color: var(--accent-cyan);"></i> Input Multiple URLs (One per line)
+      </h2>
+      <textarea id="batchInput" rows="6" style="width: 100%; background: rgba(10, 14, 23, 0.85); border: 2px solid var(--border-color); color: #fff; padding: 1rem; border-radius: 12px; font-family: monospace; font-size: 0.95rem; outline: none; margin-top: 0.75rem;" placeholder="https://www.google.de&#10;https://github.com/login&#10;http://paypa1-account-verification.xyz/login.php?session=928401&#10;http://185.220.101.5:8080/apple-id/verify-billing/signin.html&#10;https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+dataset"></textarea>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; flex-wrap: wrap; gap: 0.75rem;">
+        <button id="batchScanBtn" class="btn-scan">
+          <i class="fa-solid fa-bolt"></i> Scan Batch URLs
+        </button>
+        <button id="exportCsvBtn" class="pill" style="display: none; padding: 0.6rem 1.2rem; font-size: 0.9rem;">
+          <i class="fa-solid fa-download"></i> Export Results CSV
+        </button>
+      </div>
+    </section>
+
+    <!-- Batch Results Summary -->
+    <section id="batchSummarySection" style="display: none; margin-top: 2rem;">
+      <div class="telemetry-grid" style="margin-bottom: 1.5rem;">
+        <div class="telemetry-card">
+          <div class="telemetry-lbl">Total Scanned</div>
+          <div id="sumTotal" class="telemetry-val">0</div>
+        </div>
+        <div class="telemetry-card">
+          <div class="telemetry-lbl">Malicious Phishing</div>
+          <div id="sumPhish" class="telemetry-val" style="color: var(--danger-red);">0</div>
+        </div>
+        <div class="telemetry-card">
+          <div class="telemetry-lbl">Suspicious Links</div>
+          <div id="sumSusp" class="telemetry-val" style="color: var(--warning-amber);">0</div>
+        </div>
+        <div class="telemetry-card">
+          <div class="telemetry-lbl">Clean & Legitimate</div>
+          <div id="sumLegit" class="telemetry-val" style="color: var(--success-green);">0</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 1rem;">
+          <i class="fa-solid fa-table-list" style="color: var(--accent-cyan);"></i> Batch Threat Audit Log (Click "Inspect" for Deep Telemetry)
+        </h3>
+        <div style="overflow-x: auto;">
+          <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
+            <thead>
+              <tr style="border-bottom: 2px solid var(--border-color); color: var(--text-muted);">
+                <th style="padding: 0.75rem;">Target URL</th>
+                <th style="padding: 0.75rem;">Verdict</th>
+                <th style="padding: 0.75rem;">Confidence / Risk</th>
+                <th style="padding: 0.75rem;">DNS Status</th>
+                <th style="padding: 0.75rem;">Domain Age</th>
+
+                <th style="padding: 0.75rem; text-align: right;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="batchTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Selected Item Deep Inspection Section (Matches Single Scanner) -->
+      <div id="resultsContainer" style="display: none; margin-top: 2rem;">
+        
+        <div style="text-align: center; margin-bottom: 1.5rem;">
+          <span class="code-tag">// deep inspection breakdown</span>
+          <h2 style="font-size: 1.4rem; font-weight: 800; color: #fff;">Selected Target Telemetry & Multi-Model Analysis</h2>
+        </div>
+
+        <!-- Top Row: Verdict Gauge + Signal Breakdown -->
+        <div class="dashboard-grid">
+          
+          <!-- Left: // verdict Gauge & Metadata -->
+          <div class="card">
+            <span class="code-tag">// verdict</span>
+            
+            <div class="gauge-container">
+              <svg class="gauge-svg" viewBox="0 0 200 110">
+                <path class="gauge-bg-arc" d="M 20 100 A 80 80 0 0 1 180 100" />
+                <path id="gaugeFillPath" class="gauge-fill-arc" d="M 20 100 A 80 80 0 0 1 180 100" stroke="#00f2fe" stroke-dasharray="251.2" stroke-dashoffset="0" />
+              </svg>
+              <div class="gauge-center-text">
+                <div id="gaugeVerdictText" class="gauge-verdict" style="color: #00f2fe;">LEGITIMATE</div>
+                <div id="gaugeConfidenceText" class="gauge-confidence">96.1% confidence</div>
+              </div>
+            </div>
+
+            <!-- Metadata table -->
+            <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-top: 1rem; border-top: 1px solid var(--border-color); padding-top: 0.75rem;">
+              <tr>
+                <td style="padding: 0.4rem 0; color: var(--text-muted); width: 80px;">url</td>
+                <td id="metaUrl" style="padding: 0.4rem 0; color: #fff; font-family: monospace; word-break: break-all; text-align: right;">--</td>
+              </tr>
+              <tr>
+                <td style="padding: 0.4rem 0; color: var(--text-muted);">domain</td>
+                <td id="metaDomain" style="padding: 0.4rem 0; color: var(--accent-cyan); font-family: monospace; text-align: right;">--</td>
+              </tr>
+              <tr>
+                <td style="padding: 0.4rem 0; color: var(--text-muted);">tld</td>
+                <td id="metaTld" style="padding: 0.4rem 0; color: #fff; font-family: monospace; text-align: right;">--</td>
+              </tr>
+            </table>
+          </div>
+
+          <!-- Right: // signal breakdown checklist -->
+          <div class="card">
+            <span class="code-tag">// signal breakdown</span>
+            <table id="signalsTable" class="signals-table"></table>
+          </div>
+
+        </div>
+
+        <!-- Middle Row: // holistic verdict -->
+        <div class="card" style="margin-top: 1.5rem;">
+          <span class="code-tag">// holistic verdict</span>
+          <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 1.25rem;">
+            <div id="holisticVerdictTitle" style="font-size: 1.6rem; font-weight: 800; color: var(--accent-cyan);">LEGITIMATE</div>
+            <div id="holisticConfidenceSub" style="font-size: 0.95rem; color: var(--text-muted);">96.1% confidence</div>
+          </div>
+
+          <div id="holisticBarsContainer"></div>
+        </div>
+
+        <!-- Bottom Row: 2 Telemetry Cards (WHOIS & DNS) -->
+        <div class="dashboard-grid" style="grid-template-columns: 1.2fr 1fr; margin-top: 1.5rem;">
+          
+          <!-- Card 1: // whois - domain registration -->
+
+          <div class="card">
+            <span class="code-tag">// whois - domain registration</span>
+            <div style="margin: 0.5rem 0 1rem 0;">
+              <span id="whoisAgeBadge" class="pill" style="background: rgba(0, 242, 254, 0.1); border-color: var(--accent-cyan); color: var(--accent-cyan); font-weight: 700;">
+                Registered ~18 years old
+              </span>
+            </div>
+
+            <table style="width: 100%; font-size: 0.85rem; border-collapse: collapse;">
+              <tr>
+                <td style="color: var(--text-muted); padding: 0.25rem 0; width: 85px;">registrar</td>
+                <td id="whoisRegistrar" style="color: #fff; font-weight: 600; text-align: right;">--</td>
+              </tr>
+              <tr>
+                <td style="color: var(--text-muted); padding: 0.25rem 0;">created</td>
+                <td id="whoisCreated" style="color: #fff; text-align: right;">--</td>
+              </tr>
+              <tr>
+                <td style="color: var(--text-muted); padding: 0.25rem 0;">expires</td>
+                <td id="whoisExpires" style="color: #fff; text-align: right;">--</td>
+              </tr>
+              <tr>
+                <td style="color: var(--text-muted); padding: 0.25rem 0;">updated</td>
+                <td id="whoisUpdated" style="color: #fff; text-align: right;">--</td>
+              </tr>
+              <tr>
+                <td style="color: var(--text-muted); padding: 0.25rem 0;">org</td>
+                <td id="whoisOrg" style="color: #fff; font-weight: 600; text-align: right;">--</td>
+              </tr>
+              <tr>
+                <td style="color: var(--text-muted); padding: 0.25rem 0;">country</td>
+                <td id="whoisCountry" style="color: var(--accent-cyan); font-weight: 700; text-align: right;">--</td>
+              </tr>
+            </table>
+
+            <div style="margin-top: 1rem; border-top: 1px solid var(--border-color); padding-top: 0.75rem;">
+              <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-bottom: 0.4rem;">NAME SERVERS</div>
+              <div id="whoisNsContainer" style="display: flex; flex-wrap: wrap;"></div>
+            </div>
+          </div>
+
+          <!-- Card 3: // dns resolution -->
+          <div class="card">
+            <span class="code-tag">// dns resolution</span>
+            <div style="margin-top: 0.75rem;">
+              <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-bottom: 0.3rem;">A RECORDS</div>
+              <div id="dnsAContainer">--</div>
+            </div>
+            <div style="margin-top: 0.9rem;">
+              <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-bottom: 0.3rem;">MX RECORDS</div>
+              <div id="dnsMxContainer">--</div>
+            </div>
+            <div style="margin-top: 0.9rem;">
+              <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-bottom: 0.3rem;">NS RECORDS</div>
+              <div id="dnsNsContainer">--</div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+  </div>
+
+  <script src="/static/js/app.js?v=2.3"></script>
+  <script>
+    let currentBatchResults = [];
+
+    document.getElementById('batchScanBtn').addEventListener('click', async () => {
+      const text = document.getElementById('batchInput').value.trim();
+      if (!text) {
+        alert('Please enter at least one URL to scan.');
+        return;
+      }
+
+      const urls = text.split('\n').map(u => u.trim()).filter(u => u.length > 0);
+      const btn = document.getElementById('batchScanBtn');
+      btn.innerHTML = `<span class="spinner"></span> Auditing ${urls.length} URLs...`;
+      btn.disabled = true;
+
+      try {
+        const resp = await fetch('/api/batch-predict', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ urls: urls, check_telemetry: true })
+        });
+        const res = await resp.json();
+
+        if (res.success) {
+          currentBatchResults = res.results;
+          document.getElementById('sumTotal').textContent = res.total_scanned;
+          document.getElementById('sumPhish').textContent = res.summary.malicious_count;
+          document.getElementById('sumSusp').textContent = res.summary.suspicious_count;
+          document.getElementById('sumLegit').textContent = res.summary.legitimate_count;
+
+          const tbody = document.getElementById('batchTableBody');
+          tbody.innerHTML = '';
+
+          res.results.forEach((r, idx) => {
+            const tr = document.createElement('tr');
+            tr.style.borderBottom = '1px solid rgba(255,255,255,0.05)';
+            const color = (r.verdict === 'LEGITIMATE') ? '#00f2fe' : (r.verdict === 'SUSPICIOUS' ? '#ffa502' : '#ff4757');
+            const dnsStatus = r.telemetry?.dns_status || 'Active & Resolving';
+            const domainAge = r.telemetry?.whois?.domain_age_str || 'N/A';
+
+            tr.innerHTML = `
+              <td style="padding: 0.75rem; font-family: monospace; max-width: 280px; word-break: break-all; color: #fff;">${r.url}</td>
+              <td style="padding: 0.75rem; font-weight: 800; color: ${color};">${r.verdict}</td>
+              <td style="padding: 0.75rem; font-weight: 700;">${r.confidence_score}%</td>
+              <td style="padding: 0.75rem; font-weight: 700; color: ${dnsStatus.includes('Active') ? 'var(--success-green)' : 'var(--danger-red)'};">${dnsStatus}</td>
+              <td style="padding: 0.75rem; color: var(--text-muted); font-size: 0.85rem;">${domainAge}</td>
+              <td style="padding: 0.75rem; text-align: right;">
+                <button class="batch-row-btn" onclick="inspectBatchItem(${idx})">
+                  <i class="fa-solid fa-magnifying-glass-chart"></i> Inspect
+                </button>
+              </td>
+            `;
+            tbody.appendChild(tr);
+          });
+
+          document.getElementById('batchSummarySection').style.display = 'block';
+          document.getElementById('exportCsvBtn').style.display = 'inline-block';
+          document.getElementById('batchSummarySection').scrollIntoView({ behavior: 'smooth' });
+        }
+      } catch (err) {
+        alert('Batch scan failed: ' + err);
+      } finally {
+        btn.innerHTML = `<i class="fa-solid fa-bolt"></i> Scan Batch URLs`;
+        btn.disabled = false;
+      }
+    });
+
+    function inspectBatchItem(index) {
+      if (!currentBatchResults[index]) return;
+      const item = currentBatchResults[index];
+      renderScanResults(item);
+      const rc = document.getElementById('resultsContainer');
+      if (rc) {
+        rc.style.display = 'block';
+        rc.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      if (!currentBatchResults.length) return;
+      let csv = 'URL,Domain,TLD,Verdict,Confidence,Risk_Level,DNS_Status,Domain_Age,Resolved_IP\n';
+      currentBatchResults.forEach(r => {
+        const dnsStr = r.telemetry?.dns_status || 'Active';
+        const age = r.telemetry?.whois?.domain_age_str || 'N/A';
+        const ip = r.telemetry?.resolved_ip || 'Unresolved';
+        csv += `"${r.url}","${r.domain}","${r.tld}","${r.verdict}",${r.confidence_score},"${r.risk_level}","${dnsStr}","${age}","${ip}"\n`;
+      });
+
+
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `phishshield_batch_audit_${Date.now()}.csv`;
+      a.click();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PhishShield AI | Real-Time Threat Intelligence & Phishing Defense</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/style.css?v=2.3">
+  <style>
+    /* Hero & Top Grid Layout matching screenshot */
+    .scan-hero-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 2rem;
+      align-items: start;
+      margin-bottom: 2rem;
+    }
+    @media (max-width: 992px) {
+      .scan-hero-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .code-tag {
+      font-family: 'Courier New', Courier, monospace;
+      color: var(--accent-cyan);
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 1px;
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+    .hero-main-title {
+      font-size: 2.75rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.15;
+      margin-bottom: 1rem;
+    }
+    .hero-desc-text {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      line-height: 1.6;
+      margin-bottom: 1.5rem;
+    }
+    .pipeline-cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .pipeline-card {
+      background: rgba(10, 14, 23, 0.7);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 0.85rem 1.2rem;
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      transition: all 0.2s ease;
+    }
+    .pipeline-card:hover {
+      border-color: var(--accent-cyan);
+      background: rgba(0, 242, 254, 0.04);
+    }
+    .pipeline-num {
+      font-family: monospace;
+      color: var(--accent-cyan);
+      font-weight: 800;
+      font-size: 1rem;
+    }
+    .pipeline-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #fff;
+      margin-bottom: 0.15rem;
+    }
+    .pipeline-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Radar Scanner Animation */
+    .radar-wrapper {
+      display: none;
+      text-align: center;
+      padding: 3rem 1rem;
+    }
+    .radar-circle {
+      position: relative;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      border: 2px solid rgba(0, 242, 254, 0.3);
+      margin: 0 auto 1.5rem auto;
+      background: radial-gradient(circle, rgba(0, 242, 254, 0.1) 0%, transparent 70%);
+      overflow: hidden;
+    }
+    .radar-circle::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 80px;
+      height: 80px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 1px dashed rgba(0, 242, 254, 0.4);
+    }
+    .radar-sweep {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, transparent 0deg, transparent 270deg, rgba(0, 242, 254, 0.5) 360deg);
+      animation: radarSpin 1.5s linear infinite;
+    }
+    @keyframes radarSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Speedometer Gauge Visual */
+    .gauge-container {
+      position: relative;
+      width: 240px;
+      height: 140px;
+      margin: 1rem auto;
+    }
+    .gauge-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+    .gauge-bg-arc {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.08);
+      stroke-width: 16;
+      stroke-linecap: round;
+    }
+    .gauge-fill-arc {
+      fill: none;
+      stroke-width: 16;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 1s ease, stroke 0.5s ease;
+    }
+    .gauge-center-text {
+      position: absolute;
+      bottom: 5px;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+    }
+    .gauge-verdict {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+    .gauge-confidence {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    /* Signal Breakdown Table */
+    .signals-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    .signals-table tr {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .signals-table tr:last-child {
+      border-bottom: none;
+    }
+    .signals-table td {
+      padding: 0.55rem 0.25rem;
+    }
+    .signal-icon-safe {
+      color: var(--success-green);
+      font-weight: 700;
+      margin-right: 0.5rem;
+    }
+    .signal-icon-alert {
+      color: var(--danger-red);
+      font-weight: 700;
+      margin-right: 0.5rem;
+    }
+    .signal-val-safe {
+      color: #fff;
+      font-weight: 600;
+      text-align: right;
+    }
+    .signal-val-alert {
+      color: var(--danger-red);
+      font-weight: 700;
+      text-align: right;
+    }
+
+    /* Holistic Multi-Source Bar */
+    .holistic-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+      font-size: 0.9rem;
+    }
+    .holistic-lbl {
+      width: 160px;
+      color: #fff;
+      font-weight: 600;
+    }
+    .holistic-bar-bg {
+      flex: 1;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 4px;
+      margin: 0 1rem;
+      overflow: hidden;
+    }
+    .holistic-bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      background: var(--accent-cyan);
+      transition: width 0.8s ease;
+    }
+    .holistic-weight {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      width: 80px;
+      text-align: right;
+    }
+
+    /* VirusTotal Multi-Segment Bar */
+    .vt-segment-bar {
+      display: flex;
+      height: 10px;
+      border-radius: 6px;
+      overflow: hidden;
+      margin: 1rem 0;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .vt-seg-malicious { background: var(--danger-red); }
+    .vt-seg-suspicious { background: var(--warning-amber); }
+    .vt-seg-harmless { background: var(--success-green); }
+    .vt-seg-undetected { background: #475569; }
+
+    /* Chips and Pills */
+    .data-pill {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      color: #94a3b8;
+      font-family: monospace;
+      font-size: 0.8rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      margin: 0.2rem;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <a href="/" class="nav-brand">
+      <i class="fa-solid fa-shield-virus brand-icon"></i>
+      <span>PhishShield <span style="color: var(--accent-cyan);">AI</span></span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/dashboard" class="nav-link active"><i class="fa-solid fa-crosshairs"></i> Live Scanner</a></li>
+      <li><a href="/batch" class="nav-link"><i class="fa-solid fa-layer-group"></i> Batch Analyzer</a></li>
+      <li><a href="/quishing" class="nav-link"><i class="fa-solid fa-qrcode"></i> Quishing & QR Studio</a></li>
+      {% if user %}
+        <li style="margin-left: 0.5rem; display: flex; align-items: center; gap: 0.75rem;">
+          <span class="user-badge"><i class="fa-solid fa-user-shield" style="color: var(--accent-cyan);"></i> {{ user.username }}</span>
+          <a href="/logout" class="btn-logout"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
+        </li>
+      {% endif %}
+    </ul>
+  </nav>
+
+  <div class="container">
+    
+    <!-- Top Scanner & Pipeline Grid (Matching Screenshot 1) -->
+    <div class="scan-hero-grid">
+      
+      <!-- Left: Scan Form & Info -->
+      <div>
+        <span class="code-tag">// scan</span>
+        <h1 class="hero-main-title">Paste a link.<br>Know in seconds.</h1>
+        <p class="hero-desc-text">
+          Every signal is read straight out of the URL text — length, structure, encoding, and the domain itself. Nothing is fetched from the destination, so a scan is instant and never tips off the site you're checking. Right after, PhishShield cross-checks VirusTotal intelligence, WHOIS registration, and DNS records for a complete picture.
+        </p>
+
+        <!-- Scanner Input Box -->
+        <div class="scanner-box">
+          <div class="url-input-wrapper">
+            <i class="fa-solid fa-chevron-right" style="color: var(--accent-cyan); font-weight: 800;"></i>
+            <input type="text" id="urlInput" class="url-input" placeholder="https://example.com/login" autofocus>
+          </div>
+          <button id="scanBtn" class="btn-scan" onclick="performScan()">
+            Scan
+          </button>
+        </div>
+
+        <!-- Quick Test Cases -->
+        <div class="example-pills" style="margin-top: 1.25rem;">
+          <span class="pill-label">Quick Test Cases:</span>
+          <button class="pill" onclick="testUrl('https://www.google.com/search?q=cybersecurity')">🟢 Legitimate (Google)</button>
+          <button class="pill" onclick="testUrl('https://login.microsoftonline.com/common/oauth2/v2.0/authorize?client_id=auth-app')">🟢 Hard Negative (Enterprise SSO)</button>
+          <button class="pill" onclick="testUrl('https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+dataset')">🟢 Academic Repo (UCI)</button>
+          <button class="pill" onclick="testUrl('http://paypa1-account-verification.xyz/login.php?session=928401')">🔴 Typosquatting Phishing (PayPal)</button>
+          <button class="pill" onclick="testUrl('http://185.220.101.5:8080/apple-id/verify-billing/signin.html')">🔴 IP Host Phishing (Apple)</button>
+          <button class="pill" onclick="testUrl('https://bit.ly/secure-login-update')">🟡 Masked Shortener URL</button>
+        </div>
+      </div>
+
+      <!-- Right: 4 Pipeline Architecture Cards -->
+      <div class="pipeline-cards-list">
+        
+        <div class="pipeline-card">
+          <div class="pipeline-num">01</div>
+          <div>
+            <div class="pipeline-title">ML lexical model</div>
+            <div class="pipeline-desc">6 Multi-Model Suite trained on 25K real URLs — instant, reads only URL text.</div>
+          </div>
+        </div>
+
+        <div class="pipeline-card">
+          <div class="pipeline-num">02</div>
+          <div>
+            <div class="pipeline-title">VirusTotal</div>
+            <div class="pipeline-desc">Cross-checked against ~90 security vendor threat intelligence engines.</div>
+          </div>
+        </div>
+
+        <div class="pipeline-card">
+          <div class="pipeline-num">03</div>
+          <div>
+            <div class="pipeline-title">WHOIS</div>
+            <div class="pipeline-desc">Registrar & domain age — brand-new domains are an immediate red flag.</div>
+          </div>
+        </div>
+
+        <div class="pipeline-card">
+          <div class="pipeline-num">04</div>
+          <div>
+            <div class="pipeline-title">DNS resolution</div>
+            <div class="pipeline-desc">A / MX / NS records — confirms the domain infrastructure is live.</div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Analyzing Radar Loader -->
+    <div id="radarLoader" class="radar-wrapper">
+      <div class="radar-circle">
+        <div class="radar-sweep"></div>
+      </div>
+      <span class="code-tag">// analyzing</span>
+      <div style="font-size: 1.1rem; font-weight: 700; color: #fff;">Extracting 35 Features & Querying Security Feeds...</div>
+    </div>
+
+    <!-- ==================== PREDICTION RESULTS CONTAINER (Matching Screenshots 2, 3, 4) ==================== -->
+    <section id="resultsContainer" style="display: none;">
+      
+      <!-- Top Row: Verdict Gauge + Signal Breakdown (Screenshot 3) -->
+      <div class="dashboard-grid">
+        
+        <!-- Left: // verdict Gauge & Metadata -->
+        <div class="card">
+          <span class="code-tag">// verdict</span>
+          
+          <!-- Speedometer Gauge -->
+          <div class="gauge-container">
+            <svg class="gauge-svg" viewBox="0 0 200 110">
+              <!-- Background Arc -->
+              <path class="gauge-bg-arc" d="M 20 100 A 80 80 0 0 1 180 100" />
+              <!-- Color Gradient Fill Arc -->
+              <path id="gaugeFillPath" class="gauge-fill-arc" d="M 20 100 A 80 80 0 0 1 180 100" stroke="#00f2fe" stroke-dasharray="251.2" stroke-dashoffset="0" />
+            </svg>
+            <div class="gauge-center-text">
+              <div id="gaugeVerdictText" class="gauge-verdict" style="color: #00f2fe;">LEGITIMATE</div>
+              <div id="gaugeConfidenceText" class="gauge-confidence">96.1% confidence</div>
+            </div>
+          </div>
+
+          <!-- Metadata table -->
+          <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-top: 1rem; border-top: 1px solid var(--border-color); padding-top: 0.75rem;">
+            <tr>
+              <td style="padding: 0.4rem 0; color: var(--text-muted); width: 80px;">url</td>
+              <td id="metaUrl" style="padding: 0.4rem 0; color: #fff; font-family: monospace; word-break: break-all; text-align: right;">--</td>
+            </tr>
+            <tr>
+              <td style="padding: 0.4rem 0; color: var(--text-muted);">domain</td>
+              <td id="metaDomain" style="padding: 0.4rem 0; color: var(--accent-cyan); font-family: monospace; text-align: right;">--</td>
+            </tr>
+            <tr>
+              <td style="padding: 0.4rem 0; color: var(--text-muted);">tld</td>
+              <td id="metaTld" style="padding: 0.4rem 0; color: #fff; font-family: monospace; text-align: right;">--</td>
+            </tr>
+          </table>
+        </div>
+
+        <!-- Right: // signal breakdown checklist -->
+        <div class="card">
+          <span class="code-tag">// signal breakdown</span>
+          <table id="signalsTable" class="signals-table">
+            <!-- Populated dynamically by app.js -->
+          </table>
+        </div>
+
+      </div>
+
+      <!-- Middle Row: // holistic verdict (Screenshot 2) -->
+      <div class="card" style="margin-top: 1.5rem;">
+        <span class="code-tag">// holistic verdict</span>
+        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 1.25rem;">
+          <div id="holisticVerdictTitle" style="font-size: 1.6rem; font-weight: 800; color: var(--accent-cyan);">LEGITIMATE</div>
+          <div id="holisticConfidenceSub" style="font-size: 0.95rem; color: var(--text-muted);">96.1% confidence</div>
+        </div>
+
+        <div id="holisticBarsContainer">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Bottom Row: 2 Telemetry Cards (WHOIS & DNS) -->
+      <div class="dashboard-grid" style="grid-template-columns: 1.2fr 1fr; margin-top: 1.5rem;">
+        
+        <!-- Card 1: // whois - domain registration -->
+
+        <div class="card">
+          <span class="code-tag">// whois - domain registration</span>
+          <div style="margin: 0.5rem 0 1rem 0;">
+            <span id="whoisAgeBadge" class="pill" style="background: rgba(0, 242, 254, 0.1); border-color: var(--accent-cyan); color: var(--accent-cyan); font-weight: 700;">
+              Registered ~18 years old
+            </span>
+          </div>
+
+          <table style="width: 100%; font-size: 0.85rem; border-collapse: collapse;">
+            <tr>
+              <td style="color: var(--text-muted); padding: 0.25rem 0; width: 85px;">registrar</td>
+              <td id="whoisRegistrar" style="color: #fff; font-weight: 600; text-align: right;">--</td>
+            </tr>
+            <tr>
+              <td style="color: var(--text-muted); padding: 0.25rem 0;">created</td>
+              <td id="whoisCreated" style="color: #fff; text-align: right;">--</td>
+            </tr>
+            <tr>
+              <td style="color: var(--text-muted); padding: 0.25rem 0;">expires</td>
+              <td id="whoisExpires" style="color: #fff; text-align: right;">--</td>
+            </tr>
+            <tr>
+              <td style="color: var(--text-muted); padding: 0.25rem 0;">updated</td>
+              <td id="whoisUpdated" style="color: #fff; text-align: right;">--</td>
+            </tr>
+            <tr>
+              <td style="color: var(--text-muted); padding: 0.25rem 0;">org</td>
+              <td id="whoisOrg" style="color: #fff; font-weight: 600; text-align: right;">--</td>
+            </tr>
+            <tr>
+              <td style="color: var(--text-muted); padding: 0.25rem 0;">country</td>
+              <td id="whoisCountry" style="color: var(--accent-cyan); font-weight: 700; text-align: right;">--</td>
+            </tr>
+          </table>
+
+          <div style="margin-top: 1rem; border-top: 1px solid var(--border-color); padding-top: 0.75rem;">
+            <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-bottom: 0.4rem;">NAME SERVERS</div>
+            <div id="whoisNsContainer" style="display: flex; flex-wrap: wrap;"></div>
+          </div>
+        </div>
+
+        <!-- Card 3: // dns resolution -->
+        <div class="card">
+          <span class="code-tag">// dns resolution</span>
+          
+          <div style="margin-top: 0.75rem;">
+            <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-bottom: 0.3rem;">A RECORDS</div>
+            <div id="dnsAContainer">--</div>
+          </div>
+
+          <div style="margin-top: 0.9rem;">
+            <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-bottom: 0.3rem;">MX RECORDS</div>
+            <div id="dnsMxContainer">--</div>
+          </div>
+
+          <div style="margin-top: 0.9rem;">
+            <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-bottom: 0.3rem;">NS RECORDS</div>
+            <div id="dnsNsContainer">--</div>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+  </div>
+
+  <script src="/static/js/app.js?v=2.3"></script>
+</body>
+</html>

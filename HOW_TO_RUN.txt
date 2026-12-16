@@ -1,0 +1,98 @@
+================================================================================
+                    PHISHSHIELD AI - HOW TO RUN GUIDE (WITHOUT ENV)
+================================================================================
+
+PREREQUISITES:
+--------------
+* Python 3.10, 3.11, 3.12, or 3.13 installed on your system.
+* Python and pip added to your System PATH.
+* Active internet connection (for live DNS and WHOIS queries).
+
+--------------------------------------------------------------------------------
+STEP 1: INSTALL REQUIRED LIBRARIES (DIRECTLY IN SYSTEM PYTHON)
+--------------------------------------------------------------------------------
+Open Command Prompt (cmd) or PowerShell inside the project directory:
+
+    pip install -r requirements.txt
+
+(Or install individually if needed):
+    pip install flask werkzeug joblib scikit-learn xgboost lightgbm catboost pandas numpy scipy opencv-python pillow qrcode dnspython python-whois requests urllib3 cryptography matplotlib seaborn shap
+
+
+--------------------------------------------------------------------------------
+STEP 2: LAUNCH THE FLASK WEB APPLICATION
+--------------------------------------------------------------------------------
+Run the following command in your terminal:
+
+    python app.py
+
+You will see the startup logs:
+  [DB] SQLite database initialized successfully at: data\phishshield.db
+  [OK] Loaded model: Random Forest
+  [OK] Loaded model: XGBoost
+  [OK] Loaded model: LightGBM
+  [OK] Loaded model: CatBoost
+  [OK] Loaded model: Multi-Layer Perceptron (MLP)
+  [OK] Loaded model: Stacking Meta-Ensemble
+  [READY] All ML models and scalers loaded successfully.
+  * Running on http://127.0.0.1:5000
+
+
+--------------------------------------------------------------------------------
+STEP 3: OPEN IN YOUR WEB BROWSER
+--------------------------------------------------------------------------------
+Open any browser (Chrome, Edge, Brave, Firefox) and navigate to:
+
+    http://127.0.0.1:5000
+
+
+================================================================================
+LOGIN CREDENTIALS & USER ROLES
+================================================================================
+
+1. ADMIN PORTAL (SINGLE FIXED ACCOUNT - NO REGISTRATION NEEDED):
+   -------------------------------------------------------------
+   * URL:      http://127.0.0.1:5000/login
+   * Username: admin
+   * Password: admin
+   
+   Admin Workflow:
+   * Upload Dataset       -> http://127.0.0.1:5000/admin/upload-dataset
+   * Preview & Train      -> http://127.0.0.1:5000/admin/preview-dataset
+   * Performance Analysis -> http://127.0.0.1:5000/admin/performance
+   * Dataset Charts       -> http://127.0.0.1:5000/admin/charts
+
+
+2. REGULAR USER ACCESS:
+   --------------------
+   * Register: http://127.0.0.1:5000/register  (Create any username/password)
+   * Login:    http://127.0.0.1:5000/login
+   
+   User Tools Available:
+   * Live Scanner         -> http://127.0.0.1:5000/dashboard
+   * Batch Analyzer       -> http://127.0.0.1:5000/batch
+   * Quishing & QR Studio -> http://127.0.0.1:5000/quishing
+
+
+================================================================================
+TESTING SAMPLE ATTACKS (PRE-LOADED IN BENCHMARK DATASET)
+================================================================================
+A 40-item verified testcase is available in: benchmark_testcases_40.csv
+
+* Verified Safe URLs:
+  - https://www.google.com/search?q=cybersecurity
+  - https://github.com/login
+  - https://login.microsoftonline.com/common/oauth2/v2.0/authorize
+  - https://en.wikipedia.org/wiki/Phishing
+
+* Verified PhishTank Malicious Attacks:
+  - http://paypa1-account-verification.xyz/login.php?session=928401
+  - http://185.220.101.5:8080/apple-id/verify-billing/signin.html
+  - http://netflix-billing-suspended-account.com/login/update.php
+  - http://chase-bank-account-revalidation.info/secure/auth.htm
+
+================================================================================
+STOPPING THE APPLICATION:
+================================================================================
+To stop the server, press Ctrl + C in the terminal window.
+================================================================================

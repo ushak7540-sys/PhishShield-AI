@@ -1,0 +1,93 @@
+================================================================================
+          AI-POWERED PHISHING AND QUISHING DETECTION SYSTEM
+                     MACHINE LEARNING MODEL ACCURACY REPORT
+================================================================================
+
+PROJECT NAME : AI-Powered Phishing and Quishing Detection Using Multi-Model ML
+DATASET TYPE : Own Curated Composite Benchmark (25,000 URLs, 35 Features)
+EVALUATION   : 5-Fold Stratified Cross-Validation (Training) & 5,000 Holdout Test
+
+================================================================================
+1. SUMMARY PERFORMANCE TABLE (TRAINING ACCURACY VS TEST ACCURACY)
+================================================================================
+
+--------------------------------------------------------------------------------
+MODEL NAME                        | TRAINING ACC (CV) | TEST ACCURACY (HOLDOUT)
+--------------------------------------------------------------------------------
+1. Random Forest Classifier       |     97.07%        |         97.34%
+2. XGBoost Classifier             |     97.33%        |         97.70%
+3. LightGBM Classifier            |     97.29%        |         97.74%
+4. CatBoost Classifier             |     97.36%        |         97.54%
+5. Multi-Layer Perceptron (MLP)   |     96.97%        |         97.38%
+6. Stacking Meta-Ensemble         |     97.45%        |         97.06%
+--------------------------------------------------------------------------------
+
+================================================================================
+2. DETAILED MODEL PERFORMANCE METRICS
+================================================================================
+
+1. RANDOM FOREST CLASSIFIER
+   - Model Type        : Tree-Based Bagging Ensemble (100 Decision Trees)
+   - Training Accuracy : 97.07% (5-Fold Stratified Cross-Validation)
+   - Test Accuracy     : 97.34% (5,000 Sample Holdout Dataset)
+   - Precision         : 98.09%
+   - Recall            : 96.56%
+   - F1-Score          : 97.32%
+   - ROC-AUC Score     : 0.9965
+
+2. XGBOOST CLASSIFIER
+   - Model Type        : Extreme Gradient Boosting (GBDT)
+   - Training Accuracy : 97.33% (5-Fold Stratified Cross-Validation)
+   - Test Accuracy     : 97.70% (5,000 Sample Holdout Dataset)
+   - Precision         : 98.34%
+   - Recall            : 97.04%
+   - F1-Score          : 97.68%
+   - ROC-AUC Score     : 0.9970
+
+3. LIGHTGBM CLASSIFIER
+   - Model Type        : Light Gradient Boosting Machine (Leaf-Wise Tree Growth)
+   - Training Accuracy : 97.29% (5-Fold Stratified Cross-Validation)
+   - Test Accuracy     : 97.74% (Highest Test Accuracy Achieved)
+   - Precision         : 98.50%
+   - Recall            : 96.96%
+   - F1-Score          : 97.72%
+   - ROC-AUC Score     : 0.9974
+
+4. CATBOOST CLASSIFIER
+   - Model Type        : Categorical Boosting (Symmetric Trees)
+   - Training Accuracy : 97.36% (5-Fold Stratified Cross-Validation)
+   - Test Accuracy     : 97.54% (5,000 Sample Holdout Dataset)
+   - Precision         : 98.37%
+   - Recall            : 96.68%
+   - F1-Score          : 97.52%
+   - ROC-AUC Score     : 0.9971
+
+5. MULTI-LAYER PERCEPTRON (MLP)
+   - Model Type        : Deep Artificial Neural Network (128-64-32 Architecture)
+   - Training Accuracy : 96.97% (5-Fold Stratified Cross-Validation)
+   - Test Accuracy     : 97.38% (5,000 Sample Holdout Dataset)
+   - Precision         : 98.17%
+   - Recall            : 96.56%
+   - F1-Score          : 97.36%
+   - ROC-AUC Score     : 0.9953
+
+6. STACKING META-ENSEMBLE
+   - Model Type        : Multi-Model Stacking (Logistic Regression Meta-Learner)
+   - Training Accuracy : 97.45% (Highest Training CV Accuracy Achieved)
+   - Test Accuracy     : 97.06% (5,000 Sample Holdout Dataset)
+   - Precision         : 97.38%
+   - Recall            : 96.72%
+   - F1-Score          : 97.05%
+   - ROC-AUC Score     : 0.9953
+
+================================================================================
+3. KEY FINDINGS & ANALYSIS
+================================================================================
+* Highest Test Accuracy   : LightGBM Classifier (97.74%) followed closely by
+                            XGBoost (97.70%).
+* Highest Cross-Val Acc   : Stacking Meta-Ensemble (97.45%) during 5-Fold CV.
+* Highest Precision       : LightGBM (98.50%), minimizing false positives.
+* Highest Recall          : XGBoost (97.04%), capturing the most phishing URLs.
+* Model Artifact Storage  : All 6 trained model files (.pkl) are stored in
+                            the models/ folder.
+================================================================================

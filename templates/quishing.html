@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quishing Defense & QR Studio | PhishShield AI</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/style.css?v=2.3">
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <style>
+    .tab-nav {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .tab-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      padding: 0.75rem 1.5rem;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.2s ease;
+    }
+    .tab-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(0, 242, 254, 0.2), rgba(79, 172, 254, 0.2));
+      border-color: var(--accent-cyan);
+      color: #fff;
+      box-shadow: 0 0 15px rgba(0, 242, 254, 0.2);
+    }
+    .tab-pane {
+      display: none;
+    }
+    .tab-pane.active {
+      display: block;
+    }
+    .code-tag {
+      font-family: 'Courier New', Courier, monospace;
+      color: var(--accent-cyan);
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 1px;
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+    .qr-result-card {
+      background: rgba(10, 14, 23, 0.9);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+      max-width: 480px;
+      margin: 2rem auto 0 auto;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    }
+    .qr-result-card img {
+      max-width: 250px;
+      border-radius: 12px;
+      padding: 10px;
+      background: #ffffff;
+      box-shadow: 0 4px 25px rgba(0, 0, 0, 0.5);
+      margin-bottom: 1.25rem;
+    }
+
+    /* Gauge */
+    .gauge-container {
+      position: relative;
+      width: 240px;
+      height: 140px;
+      margin: 1rem auto;
+    }
+    .gauge-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+    .gauge-bg-arc {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.08);
+      stroke-width: 16;
+      stroke-linecap: round;
+    }
+    .gauge-fill-arc {
+      fill: none;
+      stroke-width: 16;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 1s ease, stroke 0.5s ease;
+    }
+    .gauge-center-text {
+      position: absolute;
+      bottom: 5px;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+    }
+    .gauge-verdict {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+    .gauge-confidence {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    /* Signals Table */
+    .signals-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    .signals-table tr {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .signals-table tr:last-child {
+      border-bottom: none;
+    }
+    .signals-table td {
+      padding: 0.55rem 0.25rem;
+    }
+    .signal-icon-safe {
+      color: var(--success-green);
+      font-weight: 700;
+      margin-right: 0.5rem;
+    }
+    .signal-icon-alert {
+      color: var(--danger-red);
+      font-weight: 700;
+      margin-right: 0.5rem;
+    }
+    .signal-val-safe {
+      color: #fff;
+      font-weight: 600;
+      text-align: right;
+    }
+    .signal-val-alert {
+      color: var(--danger-red);
+      font-weight: 700;
+      text-align: right;
+    }
+
+    /* Holistic Bar */
+    .holistic-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+      font-size: 0.9rem;
+    }
+    .holistic-lbl {
+      width: 160px;
+      color: #fff;
+      font-weight: 600;
+    }
+    .holistic-bar-bg {
+      flex: 1;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 4px;
+      margin: 0 1rem;
+      overflow: hidden;
+    }
+    .holistic-bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      background: var(--accent-cyan);
+      transition: width 0.8s ease;
+    }
+    .holistic-weight {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      width: 80px;
+      text-align: right;
+    }
+
+    /* VT Segment */
+    .vt-segment-bar {
+      display: flex;
+      height: 10px;
+      border-radius: 6px;
+      overflow: hidden;
+      margin: 1rem 0;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .vt-seg-malicious { background: var(--danger-red); }
+    .vt-seg-suspicious { background: var(--warning-amber); }
+    .vt-seg-harmless { background: var(--success-green); }
+    .vt-seg-undetected { background: #475569; }
+
+    .data-pill {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      color: #94a3b8;
+      font-family: monospace;
+      font-size: 0.8rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      margin: 0.2rem;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <a href="/" class="nav-brand">
+      <i class="fa-solid fa-shield-virus brand-icon"></i>
+      <span>PhishShield <span style="color: var(--accent-cyan);">AI</span></span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/dashboard" class="nav-link"><i class="fa-solid fa-crosshairs"></i> Live Scanner</a></li>
+      <li><a href="/batch" class="nav-link"><i class="fa-solid fa-layer-group"></i> Batch Analyzer</a></li>
+      <li><a href="/quishing" class="nav-link active"><i class="fa-solid fa-qrcode"></i> Quishing & QR Studio</a></li>
+      {% if user %}
+        <li style="margin-left: 0.5rem; display: flex; align-items: center; gap: 0.75rem;">
+          <span class="user-badge"><i class="fa-solid fa-user-shield" style="color: var(--accent-cyan);"></i> {{ user.username }}</span>
+          <a href="/logout" class="btn-logout"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
+        </li>
+      {% endif %}
+    </ul>
+  </nav>
+
+  <div class="container">
+    <header class="hero-header">
+      <h1 class="hero-title">Quishing Defense & Secure QR Studio</h1>
+      <p class="hero-subtitle">Decode and inspect suspicious physical QR codes or generate verified QR codes with full threat intelligence.</p>
+    </header>
+
+    <!-- Tab Navigation -->
+    <div class="tab-nav">
+      <button class="tab-btn active" onclick="switchTab('tab-decode', this)">
+        <i class="fa-solid fa-expand"></i> 1. Decode & Analyze QR Image
+      </button>
+      <button class="tab-btn" onclick="switchTab('tab-generate', this)">
+        <i class="fa-solid fa-qrcode"></i> 2. Create QR Code
+      </button>
+    </div>
+
+    <!-- ==================== TAB 1: DECODE QR CODE ==================== -->
+    <div id="tab-decode" class="tab-pane active">
+      <section class="card" style="text-align: center;">
+        <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.5rem;">
+          <i class="fa-solid fa-qrcode" style="color: var(--accent-cyan);"></i> Upload QR Code Image or Phishing Screenshot
+        </h2>
+        <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+          Upload any PNG/JPG/WEBP image containing a QR code. The system will decode the embedded payload URL and execute full threat analysis.
+        </p>
+
+        <div id="dropZone" style="border: 2px dashed var(--border-color); padding: 3rem 1.5rem; border-radius: 16px; background: rgba(10, 14, 23, 0.5); cursor: pointer; transition: all 0.2s ease;">
+          <i class="fa-solid fa-cloud-arrow-up" style="font-size: 3rem; color: var(--accent-cyan); margin-bottom: 1rem;"></i>
+          <div id="dropZoneText" style="font-weight: 600; font-size: 1.1rem; margin-bottom: 0.3rem;">Click or Drag & Drop QR Image Here</div>
+          <div style="font-size: 0.85rem; color: var(--text-muted);">Supports PNG, JPG, JPEG, WEBP, BMP</div>
+          <input type="file" id="qrFileInput" accept="image/*" style="display: none;">
+        </div>
+
+        <canvas id="qrCanvas" style="display: none;"></canvas>
+
+        <!-- Quick Test Sample QR Codes -->
+        <div style="margin-top: 2rem; border-top: 1px solid var(--border-color); padding-top: 1.5rem;">
+          <div style="font-size: 0.95rem; font-weight: 700; color: #fff; margin-bottom: 1rem;">
+            <i class="fa-solid fa-flask" style="color: var(--accent-cyan);"></i> Or Test with Preloaded Sample QR Attacks:
+          </div>
+          <div style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
+            
+            <button class="pill" onclick="testSampleQr('/static/img/qr_samples/sample_phish_paypal.png', 'PayPal Typosquat Phish')" style="padding: 0.6rem 1rem; display: flex; align-items: center; gap: 0.5rem;">
+              <i class="fa-solid fa-skull-crossbones" style="color: var(--danger-red);"></i> PayPal Phishing QR
+            </button>
+
+            <button class="pill" onclick="testSampleQr('/static/img/qr_samples/sample_phish_apple_ip.png', 'Apple Direct IP Phish')" style="padding: 0.6rem 1rem; display: flex; align-items: center; gap: 0.5rem;">
+              <i class="fa-solid fa-triangle-exclamation" style="color: var(--danger-red);"></i> Apple IP-Host QR
+            </button>
+
+            <button class="pill" onclick="testSampleQr('/static/img/qr_samples/sample_legit_microsoft.png', 'Microsoft SSO OAuth')" style="padding: 0.6rem 1rem; display: flex; align-items: center; gap: 0.5rem;">
+              <i class="fa-solid fa-shield-halved" style="color: var(--success-green);"></i> Microsoft SSO Legit QR
+            </button>
+
+            <button class="pill" onclick="testSampleQr('/static/img/qr_samples/sample_legit_google.png', 'Google Clean Search')" style="padding: 0.6rem 1rem; display: flex; align-items: center; gap: 0.5rem;">
+              <i class="fa-solid fa-check" style="color: var(--success-green);"></i> Google Search Legit QR
+            </button>
+
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== TAB 2: CREATE QR CODE ==================== -->
+    <div id="tab-generate" class="tab-pane">
+      <section class="card">
+        <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.5rem;">
+          <i class="fa-solid fa-qrcode" style="color: var(--accent-cyan);"></i> Create High-Resolution QR Code
+        </h2>
+        <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+          Enter any website URL to generate an authentic high-resolution QR code image for downloading, sharing, or scanning.
+        </p>
+
+        <div class="scanner-box" style="margin-top: 1rem; margin-bottom: 1.5rem;">
+          <div class="url-input-wrapper">
+            <i class="fa-solid fa-link"></i>
+            <input type="text" id="genUrlInput" class="url-input" placeholder="Enter website link (e.g. https://mycompany.com/portal or any URL)...">
+          </div>
+          <button id="genQrBtn" class="btn-scan" onclick="generateStandardQr()" style="white-space: nowrap;">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Create QR Code
+          </button>
+        </div>
+
+        <!-- Quick URL Previews -->
+        <div style="border-top: 1px solid var(--border-color); padding-top: 1rem;">
+          <span style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted); margin-right: 0.5rem;">Quick URL Previews:</span>
+          <button class="pill" onclick="setGenUrl('https://chatgpt.com/c/6a914ff0-5244-83e8-adc4-6b404a2be5c1')">ChatGPT Chat</button>
+          <button class="pill" onclick="setGenUrl('https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+dataset')">UCI Dataset</button>
+          <button class="pill" onclick="setGenUrl('https://google.com/search?q=cybersecurity')">Google Search</button>
+          <button class="pill" onclick="setGenUrl('http://paypa1-account-verification.xyz/login.php?session=928401')">PayPal Sample</button>
+        </div>
+      </section>
+
+      <!-- Clean Generated QR Output Display -->
+      <div id="genOutputSection" style="display: none;">
+        <div class="qr-result-card">
+          <h3 style="font-size: 1.2rem; font-weight: 700; color: #fff; margin-bottom: 0.5rem;">
+            <i class="fa-solid fa-check-circle" style="color: var(--success-green);"></i> QR Code Ready
+          </h3>
+          <div id="genTargetUrlDisplay" style="font-family: monospace; font-size: 0.85rem; color: var(--accent-cyan); word-break: break-all; margin-bottom: 1.25rem;">
+            --
+          </div>
+
+          <img id="generatedQrImg" src="" alt="Generated QR Code">
+
+          <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-top: 0.5rem;">
+            <a id="downloadQrBtn" class="btn btn-primary" href="" download="phishshield_qr.png" style="width: 100%; justify-content: center; text-decoration: none;">
+              <i class="fa-solid fa-download"></i> Download QR Image (PNG)
+            </a>
+            <button class="btn btn-secondary" onclick="sendQrToDecoder()" style="width: 100%; justify-content: center;">
+              <i class="fa-solid fa-shield-halved"></i> Validate & Inspect Threat in Decoder
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SHARED SCAN RESULTS (FOR DECODE TAB - MATCHING DASHBOARD) ==================== -->
+    <section id="resultsContainer" style="display: none; margin-top: 2rem;">
+      
+      <!-- Decoded URL Banner -->
+      <div class="card" style="border-color: var(--accent-cyan); background: rgba(0, 242, 254, 0.05); margin-bottom: 1.5rem;">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+          <div>
+            <div style="font-size: 0.8rem; text-transform: uppercase; color: var(--accent-cyan); font-weight: 700; letter-spacing: 1px;">
+              <i class="fa-solid fa-qrcode"></i> Decoded Embedded Payload URL
+            </div>
+            <div id="decodedUrlText" style="font-family: monospace; font-size: 1.05rem; font-weight: 600; word-break: break-all; margin-top: 0.3rem;">
+              --
+            </div>
+          </div>
+          <div style="background: rgba(0, 242, 254, 0.15); border: 1px solid var(--accent-cyan); padding: 0.4rem 0.8rem; border-radius: 8px; font-size: 0.85rem; font-weight: 700; color: var(--accent-cyan);">
+            <i class="fa-solid fa-check-circle"></i> Decoded Successfully
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Row: Verdict Gauge + Signal Breakdown -->
+      <div class="dashboard-grid">
+        
+        <!-- Left: // verdict Gauge & Metadata -->
+        <div class="card">
+          <span class="code-tag">// verdict</span>
+          
+          <div class="gauge-container">
+            <svg class="gauge-svg" viewBox="0 0 200 110">
+              <path class="gauge-bg-arc" d="M 20 100 A 80 80 0 0 1 180 100" />
+              <path id="gaugeFillPath" class="gauge-fill-arc" d="M 20 100 A 80 80 0 0 1 180 100" stroke="#00f2fe" stroke-dasharray="251.2" stroke-dashoffset="0" />
+            </svg>
+            <div class="gauge-center-text">
+              <div id="gaugeVerdictText" class="gauge-verdict" style="color: #00f2fe;">LEGITIMATE</div>
+              <div id="gaugeConfidenceText" class="gauge-confidence">96.1% confidence</div>
+            </div>
+          </div>
+
+          <!-- Metadata table -->
+          <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-top: 1rem; border-top: 1px solid var(--border-color); padding-top: 0.75rem;">
+            <tr>
+              <td style="padding: 0.4rem 0; color: var(--text-muted); width: 80px;">url</td>
+              <td id="metaUrl" style="padding: 0.4rem 0; color: #fff; font-family: monospace; word-break: break-all; text-align: right;">--</td>
+            </tr>
+            <tr>
+              <td style="padding: 0.4rem 0; color: var(--text-muted);">domain</td>
+              <td id="metaDomain" style="padding: 0.4rem 0; color: var(--accent-cyan); font-family: monospace; text-align: right;">--</td>
+            </tr>
+            <tr>
+              <td style="padding: 0.4rem 0; color: var(--text-muted);">tld</td>
+              <td id="metaTld" style="padding: 0.4rem 0; color: #fff; font-family: monospace; text-align: right;">--</td>
+            </tr>
+          </table>
+        </div>
+
+        <!-- Right: // signal breakdown checklist -->
+        <div class="card">
+          <span class="code-tag">// signal breakdown</span>
+          <table id="signalsTable" class="signals-table"></table>
+        </div>
+
+      </div>
+
+      <!-- Middle Row: // holistic verdict -->
+      <div class="card" style="margin-top: 1.5rem;">
+        <span class="code-tag">// holistic verdict</span>
+        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 1.25rem;">
+          <div id="holisticVerdictTitle" style="font-size: 1.6rem; font-weight: 800; color: var(--accent-cyan);">LEGITIMATE</div>
+          <div id="holisticConfidenceSub" style="font-size: 0.95rem; color: var(--text-muted);">96.1% confidence</div>
+        </div>
+
+        <div id="holisticBarsContainer"></div>
+      </div>
+
+      <!-- Bottom Row: 2 Telemetry Cards (WHOIS & DNS) -->
+      <div class="dashboard-grid" style="grid-template-columns: 1.2fr 1fr; margin-top: 1.5rem;">
+        
+        <!-- Card 1: // whois - domain registration -->
+
+        <div class="card">
+          <span class="code-tag">// whois - domain registration</span>
+          <div style="margin: 0.5rem 0 1rem 0;">
+            <span id="whoisAgeBadge" class="pill" style="background: rgba(0, 242, 254, 0.1); border-color: var(--accent-cyan); color: var(--accent-cyan); font-weight: 700;">
+              Registered ~18 years old
+            </span>
+          </div>
+
+          <table style="width: 100%; font-size: 0.85rem; border-collapse: collapse;">
+            <tr>
+              <td style="color: var(--text-muted); padding: 0.25rem 0; width: 85px;">registrar</td>
+              <td id="whoisRegistrar" style="color: #fff; font-weight: 600; text-align: right;">--</td>
+            </tr>
+            <tr>
+              <td style="color: var(--text-muted); padding: 0.25rem 0;">created</td>
+              <td id="whoisCreated" style="color: #fff; text-align: right;">--</td>
+            </tr>
+            <tr>
+              <td style="color: var(--text-muted); padding: 0.25rem 0;">expires</td>
+              <td id="whoisExpires" style="color: #fff; text-align: right;">--</td>
+            </tr>
+            <tr>
+              <td style="color: var(--text-muted); padding: 0.25rem 0;">updated</td>
+              <td id="whoisUpdated" style="color: #fff; text-align: right;">--</td>
+            </tr>
+            <tr>
+              <td style="color: var(--text-muted); padding: 0.25rem 0;">org</td>
+              <td id="whoisOrg" style="color: #fff; font-weight: 600; text-align: right;">--</td>
+            </tr>
+            <tr>
+              <td style="color: var(--text-muted); padding: 0.25rem 0;">country</td>
+              <td id="whoisCountry" style="color: var(--accent-cyan); font-weight: 700; text-align: right;">--</td>
+            </tr>
+          </table>
+
+          <div style="margin-top: 1rem; border-top: 1px solid var(--border-color); padding-top: 0.75rem;">
+            <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-bottom: 0.4rem;">NAME SERVERS</div>
+            <div id="whoisNsContainer" style="display: flex; flex-wrap: wrap;"></div>
+          </div>
+        </div>
+
+        <!-- Card 3: // dns resolution -->
+        <div class="card">
+          <span class="code-tag">// dns resolution</span>
+          <div style="margin-top: 0.75rem;">
+            <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-bottom: 0.3rem;">A RECORDS</div>
+            <div id="dnsAContainer">--</div>
+          </div>
+          <div style="margin-top: 0.9rem;">
+            <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-bottom: 0.3rem;">MX RECORDS</div>
+            <div id="dnsMxContainer">--</div>
+          </div>
+          <div style="margin-top: 0.9rem;">
+            <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-bottom: 0.3rem;">NS RECORDS</div>
+            <div id="dnsNsContainer">--</div>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+  </div>
+
+  <script src="/static/js/app.js?v=2.3"></script>
+  <script>
+    let latestGeneratedUrl = '';
+
+    // Tab Switching
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btn.classList.add('active');
+      const rc = document.getElementById('resultsContainer');
+      if (rc) rc.style.display = 'none';
+    }
+
+    function setGenUrl(url) {
+      document.getElementById('genUrlInput').value = url;
+      generateStandardQr();
+    }
+
+    async function generateStandardQr() {
+      const urlInput = document.getElementById('genUrlInput');
+      const genBtn = document.getElementById('genQrBtn');
+      const outputSection = document.getElementById('genOutputSection');
+      const url = urlInput.value.trim();
+
+      if (!url) {
+        alert('Please enter a website URL.');
+        return;
+      }
+
+      genBtn.innerHTML = `<span class="spinner"></span> Creating...`;
+      genBtn.disabled = true;
+
+      try {
+        const response = await fetch('/api/generate-qr', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: url })
+        });
+
+        const res = await response.json();
+
+        if (res.success) {
+          latestGeneratedUrl = res.url;
+          document.getElementById('generatedQrImg').src = res.qr_image_data;
+          document.getElementById('downloadQrBtn').href = res.qr_image_data;
+          document.getElementById('genTargetUrlDisplay').textContent = res.url;
+          
+          outputSection.style.display = 'block';
+          outputSection.scrollIntoView({ behavior: 'smooth' });
+        } else {
+          alert('Error: ' + (res.error || 'Failed to generate QR code'));
+        }
+      } catch (err) {
+        alert('Server error creating QR code: ' + err);
+      } finally {
+        genBtn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i> Create QR Code`;
+        genBtn.disabled = false;
+      }
+    }
+
+    function sendQrToDecoder() {
+      if (!latestGeneratedUrl) return;
+      const decodeTabBtn = document.querySelectorAll('.tab-btn')[0];
+      switchTab('tab-decode', decodeTabBtn);
+      handleDecodedUrl(latestGeneratedUrl);
+    }
+
+    // ----------------- Dropzone & Decoder Logic -----------------
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('qrFileInput');
+    const dropZoneText = document.getElementById('dropZoneText');
+    const resultsContainer = document.getElementById('resultsContainer');
+    const decodedUrlText = document.getElementById('decodedUrlText');
+
+    dropZone.addEventListener('click', () => fileInput.click());
+
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.style.borderColor = 'var(--accent-cyan)';
+    });
+
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.style.borderColor = 'var(--border-color)';
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.style.borderColor = 'var(--border-color)';
+      if (e.dataTransfer.files.length) {
+        processUploadedQrFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files.length) {
+        processUploadedQrFile(e.target.files[0]);
+      }
+    });
+
+    async function processUploadedQrFile(file) {
+      dropZoneText.innerHTML = `<span class="spinner"></span> Decoding QR Code...`;
+
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const img = new Image();
+        img.onload = async () => {
+          const canvas = document.getElementById('qrCanvas');
+          const ctx = canvas.getContext('2d');
+          canvas.width = img.width;
+          canvas.height = img.height;
+          ctx.drawImage(img, 0, 0);
+
+          try {
+            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const qrCode = jsQR(imgData.data, canvas.width, canvas.height);
+
+            if (qrCode && qrCode.data) {
+              handleDecodedUrl(qrCode.data);
+              return;
+            }
+          } catch (clientErr) {
+            console.warn("Client jsQR parsing failed, trying server-side...", clientErr);
+          }
+
+          await processServerSideQr(file);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function processServerSideQr(file) {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      try {
+        const resp = await fetch("/api/scan-qr", {
+          method: "POST",
+          body: formData
+        });
+        const json = await resp.json();
+
+        if (json.success && json.decoded_url) {
+          handleDecodedUrl(json.decoded_url, json.data);
+        } else {
+          alert("❌ No readable QR code detected. Please ensure the QR code is clearly visible.");
+          dropZoneText.textContent = "Click or Drag & Drop QR Image Here";
+        }
+      } catch (err) {
+        alert("Server error decoding QR code: " + err);
+        dropZoneText.textContent = "Click or Drag & Drop QR Image Here";
+      }
+    }
+
+    async function testSampleQr(imgUrl, sampleName) {
+      dropZoneText.innerHTML = `<span class="spinner"></span> Loading ${sampleName}...`;
+      try {
+        const resp = await fetch(imgUrl);
+        const blob = await resp.blob();
+        const file = new File([blob], "sample.png", { type: "image/png" });
+        await processUploadedQrFile(file);
+      } catch (err) {
+        alert("Failed to load sample QR: " + err);
+        dropZoneText.textContent = "Click or Drag & Drop QR Image Here";
+      }
+    }
+
+    async function handleDecodedUrl(url, precomputedData = null) {
+      dropZoneText.textContent = "Click or Drag & Drop QR Image Here";
+      if (decodedUrlText) decodedUrlText.textContent = url;
+      
+      if (precomputedData) {
+        renderScanResults(precomputedData);
+      } else {
+        const input = document.getElementById("urlInput") || { value: url };
+        input.value = url;
+        const resp = await fetch("/api/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url: url, check_telemetry: true })
+        });
+        const json = await resp.json();
+        if (json.success && json.data) {
+          renderScanResults(json.data);
+        }
+      }
+    }
+  </script>
+</body>
+</html>

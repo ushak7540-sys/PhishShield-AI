@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PhishShield AI | Next-Gen Phishing Detection & Quishing Defense</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <style>
+    .hero-section {
+      text-align: center;
+      padding: 4rem 1rem 3rem 1rem;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(0, 242, 254, 0.1);
+      border: 1px solid var(--accent-cyan);
+      color: var(--accent-cyan);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 0.4rem 1rem;
+      border-radius: 50px;
+      margin-bottom: 1.5rem;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .hero-heading {
+      font-size: 3rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 1.25rem;
+      background: linear-gradient(135deg, #ffffff 40%, var(--accent-cyan) 80%, var(--accent-blue) 100%);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-lead {
+      font-size: 1.15rem;
+      color: var(--text-muted);
+      line-height: 1.7;
+      margin-bottom: 2.5rem;
+    }
+
+    .cta-group {
+      display: flex;
+      justify-content: center;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+      margin-bottom: 4rem;
+    }
+
+    .btn-hero {
+      padding: 0.9rem 2rem;
+      font-size: 1.05rem;
+      font-weight: 700;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      text-decoration: none;
+      transition: all 0.25s ease;
+    }
+
+    .btn-hero-primary {
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+      color: #050811;
+      box-shadow: 0 4px 20px rgba(0, 242, 254, 0.35);
+    }
+
+    .btn-hero-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 28px rgba(0, 242, 254, 0.5);
+    }
+
+    .btn-hero-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      color: #fff;
+    }
+
+    .btn-hero-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: var(--accent-cyan);
+      transform: translateY(-2px);
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 4rem;
+    }
+
+    .stat-card {
+      background: rgba(10, 14, 23, 0.7);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 1.75rem 1rem;
+      text-align: center;
+      transition: transform 0.2s ease;
+    }
+
+    .stat-card:hover {
+      border-color: var(--accent-cyan);
+      transform: translateY(-3px);
+    }
+
+    .stat-number {
+      font-size: 2.25rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 0.3rem;
+      background: linear-gradient(135deg, #fff, var(--accent-cyan));
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 600;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 4rem;
+    }
+
+    .feature-card {
+      background: rgba(10, 14, 23, 0.6);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 2rem;
+      transition: all 0.25s ease;
+    }
+
+    .feature-card:hover {
+      border-color: var(--accent-cyan);
+      background: rgba(0, 242, 254, 0.03);
+      transform: translateY(-4px);
+    }
+
+    .feature-icon-wrapper {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      background: rgba(0, 242, 254, 0.1);
+      border: 1px solid var(--accent-cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      color: var(--accent-cyan);
+      margin-bottom: 1.25rem;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <a href="/" class="nav-brand">
+      <i class="fa-solid fa-shield-virus brand-icon"></i>
+      <span>PhishShield <span style="color: var(--accent-cyan);">AI</span></span>
+    </a>
+    <ul class="nav-links">
+      {% if user %}
+      <li><a href="/dashboard" class="nav-link"><i class="fa-solid fa-crosshairs"></i> Dashboard</a></li>
+      <li><a href="/logout" class="btn btn-outline" style="padding: 0.4rem 1rem;"><i
+            class="fa-solid fa-arrow-right-from-bracket"></i> Logout ({{ user.username }})</a></li>
+      {% else %}
+      <li><a href="/login" class="nav-link"><i class="fa-solid fa-right-to-bracket"></i> Sign In</a></li>
+      <li><a href="/register" class="btn btn-primary" style="padding: 0.5rem 1.25rem;"><i
+            class="fa-solid fa-user-plus"></i> Register Free</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+
+  <div class="container">
+
+    <!-- Hero Section -->
+    <header class="hero-section">
+      <div class="hero-tag">
+        <i class="fa-solid fa-shield-halved"></i> Enterprise Cybersecurity Platform
+      </div>
+      <h1 class="hero-heading">
+        AI-Powered Phishing and Quishing Detection Using Multi-Model Machine Learning
+      </h1>
+      <p class="hero-lead">
+        Protect your digital assets with advanced Multi-Model Machine Learning, Shannon Entropy Profiling, Visual
+        Typosquatting Detection, and Live Cryptographic Network Telemetry.
+      </p>
+
+      <div class="cta-group">
+        {% if user %}
+        <a href="/dashboard" class="btn-hero btn-hero-primary">
+          <i class="fa-solid fa-gauge-high"></i> Go to Prediction Dashboard
+        </a>
+        {% else %}
+        <a href="/login" class="btn-hero btn-hero-primary">
+          <i class="fa-solid fa-crosshairs"></i> Launch Live Scanner
+        </a>
+        <a href="/register" class="btn-hero btn-hero-secondary">
+          <i class="fa-solid fa-user-plus"></i> Create Free Account
+        </a>
+        {% endif %}
+      </div>
+    </header>
+
+    <!-- Real-World Stats Banner -->
+    <section class="stats-row">
+      <div class="stat-card">
+        <div class="stat-number">97.74%</div>
+        <div class="stat-label">Model Accuracy</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">6 Models</div>
+        <div class="stat-label">Ensemble Consensus</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">25,000+</div>
+        <div class="stat-label">Verified Real Datasets</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">0.00%</div>
+        <div class="stat-label">Synthetic Overfitting</div>
+      </div>
+    </section>
+
+    <!-- Key Platform Modules -->
+    <section>
+      <div style="text-align: center; margin-bottom: 2.5rem;">
+        <h2 style="font-size: 1.8rem; font-weight: 800; color: #fff; margin-bottom: 0.5rem;">
+          Integrated Cybersecurity Modules
+        </h2>
+        <p style="color: var(--text-muted); font-size: 0.95rem;">
+          Comprehensive detection pipeline designed for security operations centers and developer integration.
+        </p>
+      </div>
+
+      <div class="features-grid">
+
+        <div class="feature-card">
+          <div class="feature-icon-wrapper">
+            <i class="fa-solid fa-crosshairs"></i>
+          </div>
+          <h3 style="font-size: 1.15rem; font-weight: 700; color: #fff; margin-bottom: 0.5rem;">Real-Time URL Scanner
+          </h3>
+          <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.6;">
+            Instant lexical, topological, and semantic evaluation with Shannon entropy and typosquatting risk scores.
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon-wrapper">
+            <i class="fa-solid fa-qrcode"></i>
+          </div>
+          <h3 style="font-size: 1.15rem; font-weight: 700; color: #fff; margin-bottom: 0.5rem;">Quishing & Secure QR
+            Studio</h3>
+          <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.6;">
+            Decode embedded QR attack payloads or generate high-resolution QR codes with real-time pre-distribution
+            security validation.
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon-wrapper">
+            <i class="fa-solid fa-layer-group"></i>
+          </div>
+          <h3 style="font-size: 1.15rem; font-weight: 700; color: #fff; margin-bottom: 0.5rem;">Bulk Threat Intelligence
+          </h3>
+          <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.6;">
+            Scan up to 100 URLs simultaneously, view aggregate classification distributions, and export structured CSV
+            threat reports.
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon-wrapper">
+            <i class="fa-solid fa-satellite-dish"></i>
+          </div>
+          <h3 style="font-size: 1.15rem; font-weight: 700; color: #fff; margin-bottom: 0.5rem;">Cryptographic Telemetry
+          </h3>
+          <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.6;">
+            Real-time DNS resolution, X.509 SSL certificate validity auditing, private IP detection, and network latency
+            monitoring.
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon-wrapper">
+            <i class="fa-solid fa-brain"></i>
+          </div>
+          <h3 style="font-size: 1.15rem; font-weight: 700; color: #fff; margin-bottom: 0.5rem;">Multi-Model AI Consensus
+          </h3>
+          <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.6;">
+            Combines Random Forest, XGBoost, LightGBM, CatBoost, Multi-Layer Perceptron, and Stacking Meta-Ensembles.
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon-wrapper">
+            <i class="fa-solid fa-code"></i>
+          </div>
+          <h3 style="font-size: 1.15rem; font-weight: 700; color: #fff; margin-bottom: 0.5rem;">Developer REST API</h3>
+          <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.6;">
+            Integrate URL threat intelligence into SIEMs, email firewalls, and Discord/Slack bots with JSON endpoints.
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Bottom CTA Banner -->
+    <section class="card"
+      style="text-align: center; padding: 3rem 1.5rem; background: linear-gradient(135deg, rgba(0, 242, 254, 0.08), rgba(10, 14, 23, 0.9)); border-color: var(--accent-cyan); margin-bottom: 4rem;">
+      <h2 style="font-size: 1.8rem; font-weight: 800; color: #fff; margin-bottom: 0.75rem;">Ready to Analyze & Secure
+        Your Web Traffic?</h2>
+      <p style="color: var(--text-muted); max-width: 600px; margin: 0 auto 1.75rem auto;">
+        Sign in or create a user account to access the Live Scanner, Quishing Studio, and Batch Threat Intelligence
+        dashboard.
+      </p>
+      <div>
+        {% if user %}
+        <a href="/dashboard" class="btn-hero btn-hero-primary" style="padding: 0.75rem 1.75rem;">
+          <i class="fa-solid fa-gauge-high"></i> Open Dashboard
+        </a>
+        {% else %}
+        <a href="/login" class="btn-hero btn-hero-primary" style="padding: 0.75rem 1.75rem; margin-right: 0.75rem;">
+          <i class="fa-solid fa-right-to-bracket"></i> Sign In
+        </a>
+        <a href="/register" class="btn-hero btn-hero-secondary" style="padding: 0.75rem 1.75rem;">
+          <i class="fa-solid fa-user-plus"></i> Register
+        </a>
+        {% endif %}
+      </div>
+    </section>
+
+  </div>
+
+  <footer
+    style="text-align: center; padding: 2rem 1rem; color: var(--text-muted); font-size: 0.85rem; border-top: 1px solid var(--border-color);">
+    PhishShield AI — Enterprise Next-Gen Phishing Detection System &bull; SQLite Protected &bull; 100% Real-World
+    Verified Data
+  </footer>
+
+</body>
+
+</html>

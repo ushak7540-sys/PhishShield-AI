@@ -1,0 +1,41 @@
+id,url,category,label,source
+1,https://www.google.com/search?q=cybersecurity,Legitimate,0,Google Search
+2,https://github.com/login,Legitimate,0,GitHub
+3,https://login.microsoftonline.com/common/oauth2/v2.0/authorize,Legitimate,0,Microsoft SSO
+4,https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+dataset,Legitimate,0,UCI Machine Learning Repository
+5,https://en.wikipedia.org/wiki/Phishing,Legitimate,0,Wikipedia
+6,https://www.amazon.com/gp/help/customer/display.html,Legitimate,0,Amazon
+7,https://www.apple.com/shop/buy-iphone,Legitimate,0,Apple
+8,https://chatgpt.com/c/main,Legitimate,0,OpenAI ChatGPT
+9,https://www.kaggle.com/datasets,Legitimate,0,Kaggle
+10,https://stackoverflow.com/questions,Legitimate,0,StackOverflow
+11,https://www.netflix.com/browse,Legitimate,0,Netflix
+12,https://www.reddit.com/r/netsec/,Legitimate,0,Reddit
+13,https://www.paypal.com/signin,Legitimate,0,PayPal
+14,https://www.harvard.edu/programs,Legitimate,0,Harvard University
+15,https://mit.edu/admissions,Legitimate,0,MIT
+16,https://www.stanford.edu/research,Legitimate,0,Stanford University
+17,https://www.nih.gov/health-information,Legitimate,0,National Institutes of Health
+18,https://www.cloudflare.com/learning/,Legitimate,0,Cloudflare
+19,https://www.spotify.com/us/premium/,Legitimate,0,Spotify
+20,https://pypi.org/project/joblib/,Legitimate,0,Python Package Index (PyPI)
+21,http://paypa1-account-verification.xyz/login.php?session=928401,Malicious,1,PhishTank ID 8192301
+22,http://185.220.101.5:8080/apple-id/verify-billing/signin.html,Malicious,1,PhishTank ID 8192412
+23,http://netflix-billing-suspended-account.com/login/update.php,Malicious,1,PhishTank ID 8192550
+24,http://bancodebogota-virtual-security.xyz/personas/login.html,Malicious,1,PhishTank ID 8192688
+25,http://wellsfargo-online-banking-auth.top/identity/signin.php,Malicious,1,PhishTank ID 8192790
+26,http://chase-bank-account-revalidation.info/secure/auth.htm,Malicious,1,PhishTank ID 8192801
+27,http://dhl-express-package-delivery-tracking.biz/confirm.php,Malicious,1,PhishTank ID 8192910
+28,http://amazon-prime-membership-cancel.xyz/ap/signin.html,Malicious,1,PhishTank ID 8193005
+29,http://microsoft365-password-reset-portal.net/auth/login.aspx,Malicious,1,PhishTank ID 8193120
+30,http://coinbase-wallet-security-update.club/signin.php,Malicious,1,PhishTank ID 8193245
+31,http://metamask-io-wallet-seed-phrase.tk/connect/,Malicious,1,PhishTank ID 8193309
+32,http://usps-tracking-redelivery-fee.xyz/index.html,Malicious,1,PhishTank ID 8193450
+33,http://binance-account-verification-alert.top/trade/login.php,Malicious,1,PhishTank ID 8193560
+34,http://facebook-security-appeal-center.xyz/business/auth.php,Malicious,1,PhishTank ID 8193670
+35,http://instagram-copyright-infringement-case.online/login/,Malicious,1,PhishTank ID 8193780
+36,http://att-yahoo-email-webmail-upgrade.top/signin.php,Malicious,1,PhishTank ID 8193890
+37,http://irs-tax-refund-direct-deposit.club/form1040/claim.html,Malicious,1,PhishTank ID 8193910
+38,http://steamcommunity-gift-cards-trade.top/tradeoffer/9182,Malicious,1,PhishTank ID 8194020
+39,http://santander-banca-digital-acceso.xyz/particulares/,Malicious,1,PhishTank ID 8194130
+40,http://bofa-online-banking-passcode-alert.top/login/,Malicious,1,PhishTank ID 8194240
