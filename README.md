@@ -272,3 +272,6 @@ Computer Science Engineering student, Rajiv Gandhi Institute of Technology (VTU)
 ---
 
 **🛡️ PhishShield-AI: stopping phishing and quishing before you click.**
+
+<img width="975" height="1176" alt="image" src="https://github.com/user-attachments/assets/b110b593-a91b-4f93-b986-d8a74ee6ba0a" />
+
